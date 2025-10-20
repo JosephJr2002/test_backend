@@ -1,0 +1,112 @@
+const organisation = {
+  name: "entreprise",
+  securityCheck: "03/10/2021",
+  services: [
+    {
+      name: "commercial",
+      securityCheck: "03/10/2021",
+      services: [
+        {
+          name: "vente",
+          securityCheck: "14/11/2021"
+        },
+        {
+          name: "marketing",
+          securityCheck: "30/06/2020"
+        },
+        {
+          name: "communication",
+          securityCheck: "08/03/2021",
+          services: [
+            {
+              name: "design",
+              securityCheck: "27/07/2021"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      name: "technique",
+      securityCheck: "24/08/2021",
+      services: [
+        {
+          name: "electronique",
+          securityCheck: "14/11/2021"
+        },
+        {
+          name: "robotique",
+          securityCheck: "30/06/2020",
+          services: [
+            {
+              name: "mécanique",
+              securityCheck: "12/08/2021"
+            },
+            {
+              name: "automatisme",
+              securityCheck: "01/09/2021"
+            },
+            {
+              name: "IA",
+              securityCheck: "07/09/2021"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      name: "logistique",
+      securityCheck: "03/10/2021",
+      services: [
+        {
+          name: "transport",
+          securityCheck: "14/11/2021"
+        },
+        {
+          name: "etiquetage",
+          securityCheck: "30/06/2020"
+        },
+        {
+          name: "nettoyage",
+          securityCheck: "05/09/2021"
+        }
+      ]
+    }
+  ]
+};
+
+function securityUncheckedSince(data: any, nbMonth: number): string[] {
+  const result = new Set<string>();
+  const now = new Date();
+
+  function check(service: any) {
+    const checkDate = parseDate(service.securityCheck);
+    const diffMonths = monthDiff(checkDate, now);
+
+    if (diffMonths > nbMonth) {
+      result.add(service.name);
+    }
+
+    if (service.services && Array.isArray(service.services)) {
+      service.services.forEach(check);
+    }
+  }
+
+  function parseDate(dateStr: string): Date {
+    const [day, month, year] = dateStr.split("/").map(Number);
+    return new Date(year, month - 1, day);
+  }
+
+  function monthDiff(d1: Date, d2: Date): number {
+    return (
+      (d2.getFullYear() - d1.getFullYear()) * 12 +
+      (d2.getMonth() - d1.getMonth())
+    );
+  }
+
+  check(data);
+  return Array.from(result);
+}
+
+const result = securityUncheckedSince(organisation, 3);
+console.log("Services non vérifiés depuis plus de 3 mois :", result);
